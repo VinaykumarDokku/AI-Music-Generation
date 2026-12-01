@@ -27,3 +27,6 @@ scripts/*.before_loop_fix
 
 .coverage
 /generated_music/api/
+
+# Streamlit environment-specific files
+.agents/skills/developing-with-streamlit
