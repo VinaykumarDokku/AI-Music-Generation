@@ -23,3 +23,4 @@ generated_music/
 # Local backups
 backups/
 *.backup
+scripts/*.before_loop_fix
