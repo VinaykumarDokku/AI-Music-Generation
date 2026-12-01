@@ -6,6 +6,79 @@ import io
 import pretty_midi
 import plotly.graph_objects as go
 
+
+def show_music_analytics(midi_data):
+    import io
+    import pretty_midi
+    import pandas as pd
+    import plotly.express as px
+
+    st.subheader("Music Analytics Dashboard")
+
+    try:
+        midi = pretty_midi.PrettyMIDI(io.BytesIO(midi_data))
+
+        notes = [
+            note
+            for instrument in midi.instruments
+            for note in instrument.notes
+        ]
+
+        if not notes:
+            st.info("No MIDI notes available.")
+            return
+
+        df = pd.DataFrame({
+            "Pitch": [n.pitch for n in notes],
+            "Velocity": [n.velocity for n in notes],
+            "Duration": [n.end - n.start for n in notes]
+        })
+
+        try:
+            tempo = f"{midi.estimate_tempo():.1f} BPM"
+        except ValueError:
+            tempo = "Unavailable"
+
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Total Notes", len(notes))
+        c2.metric("Duration", f"{midi.get_end_time():.1f} sec")
+        c3.metric("Estimated Tempo", tempo)
+
+        c4, c5, c6 = st.columns(3)
+        c4.metric("Instruments", len(midi.instruments))
+        c5.metric("Average Velocity", f"{df['Velocity'].mean():.1f}")
+        c6.metric("Avg Note Duration", f"{df['Duration'].mean():.2f} sec")
+
+        fig = px.histogram(
+            df, x="Pitch", nbins=30,
+            title="Note Pitch Distribution"
+        )
+        st.plotly_chart(fig, use_container_width=True)
+
+        fig = px.histogram(
+            df, x="Velocity", nbins=20,
+            title="Velocity Distribution"
+        )
+        st.plotly_chart(fig, use_container_width=True)
+
+        instruments = pd.DataFrame([
+            {
+                "Instrument": (
+                    "Drums" if i.is_drum else
+                    pretty_midi.program_to_instrument_name(i.program)
+                ),
+                "Notes": len(i.notes)
+            }
+            for i in midi.instruments
+        ])
+
+        st.subheader("Instrument Statistics")
+        st.dataframe(instruments, use_container_width=True)
+
+    except Exception as exc:
+        st.warning(f"Analytics unavailable: {exc}")
+
+
 def show_piano_roll(midi_data):
     st.subheader("Interactive Piano Roll")
 
@@ -177,6 +250,7 @@ with generate_tab:
         col2.metric("Seed", result["seed"])
 
         show_piano_roll(generated["data"])
+        show_music_analytics(generated["data"])
 
         st.download_button(
             "Download MIDI File",
