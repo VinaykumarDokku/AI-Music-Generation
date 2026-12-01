@@ -1,0 +1,29 @@
+<<<<<<< HEAD
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+=======
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Trained models
+models/
+*.keras
+*.hdf5
+
+# Generated music
+generated_music/
+>>>>>>> 93a1f40 (Improve AI music generation with LSTM training and MIDI output)
+
+# Local backups
+backups/
+*.backup
+scripts/*.before_loop_fix
+
+.coverage
+/generated_music/api/
