@@ -118,6 +118,61 @@ with generate_tab:
             mime="audio/midi"
         )
 
+
+        st.subheader("Audio Preview")
+
+        import subprocess
+        import tempfile
+        import os
+        from pathlib import Path
+
+        soundfont = Path(os.environ.get(
+            "SOUNDFONT_PATH",
+            str(Path.home() / "soundfonts/VintageDreamsWaves.sf2")
+        ))
+
+        if not soundfont.is_file():
+            st.warning("SoundFont file not found.")
+        else:
+            try:
+                if "wav_data" not in generated:
+                    with tempfile.TemporaryDirectory() as tmp:
+                        midi_path = Path(tmp) / "music.mid"
+                        wav_path = Path(tmp) / "music.wav"
+
+                        midi_path.write_bytes(generated["data"])
+
+                        subprocess.run(
+                            [
+                                "fluidsynth", "-ni",
+                                "-F", str(wav_path),
+                                "-r", "44100",
+                                str(soundfont),
+                                str(midi_path)
+                            ],
+                            check=True,
+                            capture_output=True,
+                            timeout=120
+                        )
+
+                        generated["wav_data"] = wav_path.read_bytes()
+
+                st.audio(
+                    generated["wav_data"],
+                    format="audio/wav"
+                )
+
+                st.download_button(
+                    "Download WAV File",
+                    data=generated["wav_data"],
+                    file_name=result["filename"].rsplit(".", 1)[0] + ".wav",
+                    mime="audio/wav"
+                )
+
+            except (OSError, subprocess.SubprocessError) as exc:
+                st.warning(f"Audio conversion failed: {exc}")
+
+
 with analyze_tab:
     st.header("MIDI Music Analysis")
 
