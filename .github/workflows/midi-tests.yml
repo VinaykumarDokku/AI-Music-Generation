@@ -33,6 +33,7 @@ jobs:
           test -f all_notes.csv
           test -f models/best_model.keras
 
-      - name: Run MIDI generation tests
+      - name: Run all automated tests
         run: |
-          python -m pytest tests/test_midi_generation.py -v
+          python -m pip install -r requirements-analysis.txt -r requirements-api.txt
+          python -m pytest tests/ -v

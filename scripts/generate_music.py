@@ -78,6 +78,7 @@ def sample_with_temperature(prediction, temperature, rng):
 parser = argparse.ArgumentParser()
 parser.add_argument("--temperature", type=float, default=0.7)
 parser.add_argument("--seed", type=int, default=None)
+parser.add_argument("--output", default="generated_music/ai_generated_song.mid")
 args = parser.parse_args()
 
 temperature = args.temperature
@@ -137,7 +138,7 @@ for pattern in generated:
 midi_stream = stream.Stream(output_notes)
 
 os.makedirs("generated_music", exist_ok=True)
-output_path = "generated_music/ai_generated_song.mid"
+output_path = args.output
 
 midi_stream.write("midi", fp=output_path)
 
