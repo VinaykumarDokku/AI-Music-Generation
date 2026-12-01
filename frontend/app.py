@@ -2,6 +2,71 @@ import os
 import requests
 import streamlit as st
 
+import io
+import pretty_midi
+import plotly.graph_objects as go
+
+def show_piano_roll(midi_data):
+    st.subheader("Interactive Piano Roll")
+
+    try:
+        midi = pretty_midi.PrettyMIDI(io.BytesIO(midi_data))
+
+        fig = go.Figure()
+
+        for instrument in midi.instruments:
+            notes = instrument.notes
+
+            if not notes:
+                continue
+
+            fig.add_trace(go.Bar(
+                x=[n.end - n.start for n in notes],
+                y=[n.pitch for n in notes],
+                base=[n.start for n in notes],
+                orientation="h",
+                width=0.8,
+                name=instrument.name or
+                     pretty_midi.program_to_instrument_name(
+                         instrument.program
+                     ),
+                customdata=[
+                    [pretty_midi.note_number_to_name(n.pitch),
+                     n.velocity, n.start, n.end - n.start]
+                    for n in notes
+                ],
+                hovertemplate=(
+                    "Note: %{customdata[0]}<br>"
+                    "Velocity: %{customdata[1]}<br>"
+                    "Start: %{customdata[2]:.2f}s<br>"
+                    "Duration: %{customdata[3]:.2f}s"
+                    "<extra></extra>"
+                )
+            ))
+
+        if not fig.data:
+            st.info("No musical notes found.")
+            return
+
+        fig.update_layout(
+            xaxis_title="Time (seconds)",
+            yaxis_title="MIDI Note Pitch",
+            template="plotly_dark",
+            barmode="overlay",
+            height=450,
+            dragmode="zoom"
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    except Exception as exc:
+        st.warning(f"Piano roll unavailable: {exc}")
+
+
+
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 st.set_page_config(
@@ -110,6 +175,8 @@ with generate_tab:
         col1, col2 = st.columns(2)
         col1.metric("Temperature", result["temperature"])
         col2.metric("Seed", result["seed"])
+
+        show_piano_roll(generated["data"])
 
         st.download_button(
             "Download MIDI File",
