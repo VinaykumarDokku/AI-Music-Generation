@@ -64,8 +64,13 @@ Integrate with MIDI file input/output
 
 Experiment with Transformer-based models
 
-👩‍💻 Author
-Sreeja Gangavarapu
-📧 sreejagangavarapu2612@gmail.com
-🔗 GitHub Profile
+
+
+## 👨‍💻 Developer & Maintainer
+
+**Vinay Kumar Dokku**
+
+🔗 [GitHub Profile](https://github.com/VinaykumarDokku)
+
+## Acknowledgments
 
